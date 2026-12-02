@@ -32,6 +32,10 @@ class PartnerSyncWorker(
                 NoteFetcher.pollMissedNotifications(applicationContext)
                 checkSundayQuizReminder(applicationContext)
                 checkDailyWordReminder(applicationContext)
+                PushWatchdogReceiver.schedule(applicationContext)
+                if (NotificationHelper.hasPostPermission(applicationContext) && !LivePushService.isServiceRunning) {
+                    LivePushService.startIfAllowed(applicationContext)
+                }
             }
             Result.success()
         } catch (_: Exception) {

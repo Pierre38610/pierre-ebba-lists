@@ -74,7 +74,7 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            PartnerStreamManager.startIfAllowed(this)
+            LivePushService.startIfAllowed(this)
             Toast.makeText(this, "Notifications enabled! 🔔", Toast.LENGTH_SHORT).show()
         }
         webView.post {
@@ -118,6 +118,7 @@ class MainActivity : AppCompatActivity() {
 
         NotificationHelper.ensureChannels(this)
         PartnerSyncWorker.schedule(this)
+        PushWatchdogReceiver.schedule(this)
 
         webView = WebView(this)
         setContentView(webView)
@@ -296,7 +297,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        PartnerStreamManager.startIfAllowed(this)
+        LivePushService.startIfAllowed(this)
         PartnerSyncWorker.checkSundayQuizReminder(this)
         PartnerSyncWorker.scheduleDailyWordReminder(this)
         Thread({
@@ -435,7 +436,7 @@ class MainActivity : AppCompatActivity() {
         fun isNativeApp(): Boolean = true
 
         @JavascriptInterface
-        fun getAppVersion(): String = "1.4.0"
+        fun getAppVersion(): String = "1.5.0"
 
         @JavascriptInterface
         fun hasAudioPermission(): Boolean {
@@ -550,7 +551,7 @@ class MainActivity : AppCompatActivity() {
                 NoteWidgetProvider.updateAllWidgets(this@MainActivity)
                 val newUser = AppPrefs.getCurrentUser(this@MainActivity)
                 if (prevUser != newUser && AppPrefs.isLivePushEnabled(this@MainActivity)) {
-                    PartnerStreamManager.restartIfAllowed(this@MainActivity)
+                    LivePushService.restartIfAllowed(this@MainActivity)
                 }
             } catch (_: Exception) {
             }
@@ -601,9 +602,39 @@ class MainActivity : AppCompatActivity() {
         fun setLivePushEnabled(enabled: Boolean) {
             AppPrefs.setLivePushEnabled(this@MainActivity, enabled)
             if (enabled) {
-                PartnerStreamManager.startIfAllowed(this@MainActivity)
+                LivePushService.startIfAllowed(this@MainActivity)
             } else {
-                PartnerStreamManager.stop()
+                LivePushService.stop(this@MainActivity)
+            }
+        }
+
+        @JavascriptInterface
+        fun isLivePushRunning(): Boolean {
+            return LivePushService.isServiceRunning || PartnerStreamManager.isRunning()
+        }
+
+        @JavascriptInterface
+        fun isIgnoringBatteryOptimizations(): Boolean {
+            return try {
+                val pm = getSystemService(POWER_SERVICE) as PowerManager
+                pm.isIgnoringBatteryOptimizations(packageName)
+            } catch (_: Exception) {
+                true
+            }
+        }
+
+        @JavascriptInterface
+        fun openLiveChannelSettings() {
+            runOnUiThread {
+                try {
+                    val intent = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).apply {
+                        putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                        putExtra(Settings.EXTRA_CHANNEL_ID, NotificationHelper.CHANNEL_LIVE_SYNC)
+                    }
+                    startActivity(intent)
+                } catch (_: Exception) {
+                    openAppSettings()
+                }
             }
         }
 
@@ -645,6 +676,6 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_TAB = "extra_tab"
-        private const val CURRENT_VERSION_CODE = 5
+        private const val CURRENT_VERSION_CODE = 6
     }
 }

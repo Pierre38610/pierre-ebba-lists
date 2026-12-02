@@ -15,6 +15,8 @@ import androidx.core.content.ContextCompat
 
 object NotificationHelper {
     const val CHANNEL_PARTNER_UPDATES = "partner_updates"
+    const val CHANNEL_LIVE_SYNC = "live_instant_sync"
+    const val LIVE_SYNC_NOTIF_ID = 9002
     private const val CHANNEL_LIVE_STATUS = "live_sync_status"
     private const val LIVE_STATUS_NOTIF_ID = 9001
 
@@ -34,12 +36,50 @@ object NotificationHelper {
         }
         nm.createNotificationChannel(updatesChannel)
 
+        val liveSyncChannel = NotificationChannel(
+            CHANNEL_LIVE_SYNC,
+            "Instant Background Delivery",
+            NotificationManager.IMPORTANCE_MIN
+        ).apply {
+            description = "Silent channel that keeps partner notifications instant. You can minimize or hide this channel without disabling alerts."
+            setShowBadge(false)
+            enableLights(false)
+            enableVibration(false)
+            setSound(null, null)
+            lockscreenVisibility = Notification.VISIBILITY_SECRET
+        }
+        nm.createNotificationChannel(liveSyncChannel)
+
         // Clean up legacy foreground status notification & channel from v1.0.0
         nm.cancel(LIVE_STATUS_NOTIF_ID)
         try {
             nm.deleteNotificationChannel(CHANNEL_LIVE_STATUS)
         } catch (_: Exception) {
         }
+    }
+
+    fun buildLiveSyncNotification(context: Context): Notification {
+        ensureChannels(context)
+        val openIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pi = PendingIntent.getActivity(
+            context,
+            LIVE_SYNC_NOTIF_ID,
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return NotificationCompat.Builder(context, CHANNEL_LIVE_SYNC)
+            .setSmallIcon(R.drawable.ic_notif_small)
+            .setContentTitle("Pierre & Ebba")
+            .setContentText("Instant partner alerts active")
+            .setPriority(NotificationCompat.PRIORITY_MIN)
+            .setSilent(true)
+            .setOnlyAlertOnce(true)
+            .setOngoing(true)
+            .setShowWhen(false)
+            .setContentIntent(pi)
+            .build()
     }
 
     fun hasPostPermission(context: Context): Boolean {
@@ -61,6 +101,7 @@ object NotificationHelper {
     ) {
         ensureChannels(context)
         if (!hasPostPermission(context)) return
+        if (deduplicate && !AppPrefs.isCategoryAllowed(context, tab)) return
         if (deduplicate && !AppPrefs.markNotifSeen(context, notifId)) return
 
         val openIntent = Intent(context, MainActivity::class.java).apply {

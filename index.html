@@ -19,14 +19,14 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #FAF7F2;
-      --bg-elevated: #F3EDE2;
+      --bg: #F7F5F0;
+      --bg-elevated: #EFECE5;
       --surface: #FFFFFF;
-      --surface-soft: #FCFBF8;
+      --surface-soft: #FAF8F4;
       --border: #E8DFD1;
       --border-strong: #D7CBB9;
-      --text: #1E1B18;
-      --text-muted: #766D63;
+      --text: #161615;
+      --text-muted: #64635D;
       --text-soft: #9E9386;
       --gold: #B68D5E;
       --gold-soft: rgba(182, 141, 94, 0.14);
@@ -37,17 +37,17 @@
       --accent: #1E1B18;
       --accent-text: #FAF7F2;
       --danger: #B84A39;
-      --shadow-sm: 0 2px 10px rgba(30, 27, 24, 0.04);
-      --shadow-md: 0 10px 30px rgba(30, 27, 24, 0.07);
-      --shadow-lg: 0 24px 60px rgba(20, 18, 16, 0.18);
-      --radius-card: 22px;
+      --shadow-sm: 0 1px 2px rgba(22, 22, 21, 0.05), 0 4px 12px rgba(22, 22, 21, 0.03);
+      --shadow-md: 0 2px 6px rgba(22, 22, 21, 0.06), 0 10px 24px rgba(22, 22, 21, 0.05);
+      --shadow-lg: 0 14px 34px rgba(20, 18, 16, 0.16);
+      --radius-card: 20px;
       --radius-pill: 999px;
       --font-serif: 'Cormorant Garamond', Georgia, serif;
       --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     [data-theme="dark"] {
-      --bg: #141210;
+      --bg: #13110F;
       --bg-elevated: #1B1815;
       --surface: #1F1C18;
       --surface-soft: #26221D;
@@ -65,9 +65,9 @@
       --accent: #F5EFE6;
       --accent-text: #141210;
       --danger: #E07A68;
-      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.38);
-      --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.65);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.55);
     }
 
     * {
@@ -82,17 +82,25 @@
       color: var(--text);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      transition: background-color 120ms ease, color 120ms ease;
       min-height: 100dvh;
     }
 
     body {
-      background-image:
-        radial-gradient(circle at 12% 0%, var(--gold-soft) 0%, transparent 42%),
-        radial-gradient(circle at 92% 18%, var(--ebba-soft) 0%, transparent 36%),
-        radial-gradient(circle at 50% 100%, var(--pierre-soft) 0%, transparent 44%);
-      background-attachment: fixed;
       padding-bottom: calc(150px + env(safe-area-inset-bottom));
+    }
+
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tab-pane-anim {
+      animation: tabFadeIn 160ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .bottom-nav-badge, .dex-stat-val, .progress-label, .mini-stat-chip, .streak-pill-big {
+      font-variant-numeric: tabular-nums;
     }
 
     button, input, textarea, select {
@@ -205,14 +213,26 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
+    }
+
+    @media (max-width: 440px) {
+      .topbar { gap: 6px; }
+      .brand { gap: 7px; }
+      .brand-monogram { width: 32px; height: 32px; font-size: 13px; border-radius: 9px; }
+      .brand-title { font-size: 16px; }
+      .sync-pill { font-size: 10px; white-space: nowrap; padding: 2px 6px 2px 4px; }
+      .topbar-actions { gap: 4px; }
+      .icon-btn { width: 32px; height: 32px; border-radius: 9px; }
+      .identity-toggle { height: 32px; padding: 0 8px 0 4px; gap: 4px; font-size: 11.5px; }
+      .avatar-dot { width: 20px; height: 20px; font-size: 11px; }
     }
 
     .icon-btn {
       position: relative;
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -220,7 +240,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      transition: transform 90ms cubic-bezier(0.2, 0, 0, 1), border-color 140ms ease, background 140ms ease;
       box-shadow: var(--shadow-sm);
     }
 
@@ -2802,6 +2822,410 @@
       color: #141210;
       font-size: 10px;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sunday Quiz Spotlight & Prominence */
+    .sunday-spotlight {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border-radius: 18px;
+      background: #1E1B18;
+      color: #FAF7F2;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      box-shadow: 0 2px 8px rgba(22, 22, 21, 0.12);
+    }
+
+    [data-theme="dark"] .sunday-spotlight {
+      background: #221E1A;
+      border-color: rgba(212, 175, 55, 0.55);
+    }
+
+    .sunday-spotlight.visible {
+      display: flex;
+    }
+
+    .sunday-spotlight.completed {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--pierre);
+    }
+
+    .sunday-spotlight-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .sunday-trophy-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      color: #E5C9A3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sunday-spotlight.completed .sunday-trophy-badge {
+      background: var(--pierre-soft);
+      border-color: var(--pierre);
+      color: var(--pierre);
+    }
+
+    .sunday-spotlight-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #E5C9A3;
+    }
+
+    .sunday-spotlight.completed .sunday-spotlight-kicker {
+      color: var(--pierre);
+    }
+
+    .sunday-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #D4AF37;
+      animation: pulse 1.5s infinite;
+    }
+
+    .sunday-spotlight-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.15;
+      margin: 2px 0 2px;
+    }
+
+    .sunday-spotlight-sub {
+      font-size: 12px;
+      color: #C9BFA9;
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .sunday-spotlight.completed .sunday-spotlight-sub {
+      color: var(--text-muted);
+    }
+
+    .sunday-cta-btn {
+      min-height: 42px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: none;
+      background: #D4AF37;
+      color: #161412;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 90ms cubic-bezier(0.2, 0, 0, 1), background-color 110ms ease;
+    }
+
+    .sunday-cta-btn:active { transform: scale(0.97); }
+
+    .sunday-spotlight.completed .sunday-cta-btn {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .bottom-nav-quiz-pill {
+      display: none;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: #D4AF37;
+      color: #161412;
+      margin-left: 3px;
+    }
+
+    .bottom-nav-quiz-pill.visible {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .bottom-nav-btn.sunday-quiz-tab:not(.active) {
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.08);
+    }
+
+    .dex-mode-btn.sunday-featured:not(.active) {
+      background: #1E1B18;
+      color: #FAF7F2;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+    }
+
+    [data-theme="dark"] .dex-mode-btn.sunday-featured:not(.active) {
+      background: #2C251D;
+      color: #FAF7F2;
+    }
+
+    /* Duolingo-style Quiz Animations & Exercise Types */
+    @keyframes quizSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes quizShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      70% { transform: translateX(-4px); }
+      88% { transform: translateX(3px); }
+    }
+
+    @keyframes quizPop {
+      0% { transform: scale(0.95); }
+      55% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes quizConfettiFall {
+      0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(140px) rotate(260deg); }
+    }
+
+    .quiz-stage-anim {
+      animation: quizSlideIn 190ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .quiz-combo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(182, 141, 94, 0.45);
+      color: var(--gold);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      animation: quizPop 180ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .quiz-match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .quiz-match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-match-tile {
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 90ms cubic-bezier(0.2, 0, 0, 1), border-color 120ms ease, background 120ms ease, opacity 160ms ease;
+    }
+
+    .quiz-match-tile:active:not(:disabled) { transform: scale(0.97); }
+    .quiz-match-tile.selected {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--text);
+    }
+    .quiz-match-tile.matched {
+      border-color: var(--pierre);
+      background: var(--pierre-soft);
+      color: var(--pierre);
+      opacity: 0.55;
+      cursor: default;
+      animation: quizPop 180ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .quiz-match-tile.wrong-flash {
+      border-color: var(--danger);
+      background: rgba(184, 74, 57, 0.14);
+      color: var(--danger);
+      animation: quizShake 260ms ease;
+    }
+
+    .quiz-answer-slots {
+      min-height: 54px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1.5px dashed var(--border-strong);
+      background: var(--surface-soft);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .quiz-tile-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 14px;
+      justify-content: center;
+    }
+
+    .quiz-word-tile {
+      min-height: 40px;
+      min-width: 36px;
+      padding: 7px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-strong);
+      border-bottom-width: 3px;
+      background: var(--surface);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 90ms cubic-bezier(0.2, 0, 0, 1), opacity 120ms ease;
+    }
+
+    .quiz-word-tile:active:not(:disabled) { transform: translateY(1px) scale(0.97); }
+    .quiz-word-tile.placed {
+      animation: quizPop 140ms cubic-bezier(0.2, 0, 0, 1);
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+    .quiz-word-tile.used {
+      opacity: 0.25;
+      cursor: default;
+    }
+
+    .quiz-char-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .quiz-char-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 90ms ease, border-color 120ms ease;
+    }
+
+    .quiz-char-btn:active { transform: scale(0.93); }
+    .quiz-char-btn:hover { border-color: var(--gold); }
+
+    .quiz-hint-pill {
+      display: inline-block;
+      margin: 4px 0 10px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13.5px;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+    }
+
+    .quiz-audio-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px 14px;
+      margin: 12px 0;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .quiz-audio-play-big {
+      min-height: 48px;
+      padding: 10px 20px;
+      border-radius: 13px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quiz-audio-slow-btn {
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quiz-feedback-drawer {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 15px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      animation: quizSlideIn 170ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .quiz-feedback-drawer.ok {
+      border-color: var(--pierre);
+      background: var(--pierre-soft);
+    }
+
+    .quiz-feedback-drawer.err {
+      border-color: var(--danger);
+      background: rgba(184, 74, 57, 0.1);
+    }
+
+    .quiz-confetti-wrap {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-confetti-dot {
+      position: absolute;
+      top: 0;
+      width: 7px;
+      height: 11px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: quizConfettiFall 1.3s ease-out forwards;
     }
 
     /* Widget Preview & Notif Modals */
@@ -3155,6 +3579,9 @@
       </div>
     </div>
 
+    <!-- Global Sunday Quiz Spotlight Banner -->
+    <section class="sunday-spotlight" id="sundayQuizSpotlight" aria-label="Sunday Quiz Spotlight"></section>
+
     <!-- Tab 1: Lists & Notes -->
     <div id="listsTabView">
       <!-- Note of the Day Card -->
@@ -3400,6 +3827,7 @@
           <path d="M14 18h6"/>
         </svg>
         <span class="bottom-nav-badge" id="tabCountWords">0</span>
+        <span class="bottom-nav-quiz-pill" id="bottomNavQuizPill">Quiz</span>
         <span class="nav-pulse-dot" id="wordsTodayDot" title="Share today's word"></span>
       </div>
       <span class="bottom-nav-label">Words</span>
@@ -3622,14 +4050,17 @@
         <div class="ai-autofill-top">
           <div class="ai-autofill-meta">
             <p class="ai-autofill-title">AI Recipe Auto-Fill</p>
-            <p class="ai-autofill-sub">Add a photo and dish title to pre-fill ingredients, steps, and timings for review.</p>
+            <p class="ai-autofill-sub">Add a photo and/or dish title to pre-fill ingredients, steps, and timings for review.</p>
           </div>
-          <button type="button" class="btn-ai-fill" id="recipeAiFillBtn" disabled>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 19l-1.9-6.4L4 10.7l6.1-1.9L12 3z"/>
-            </svg>
-            <span id="recipeAiFillBtnLabel">Auto-fill with AI</span>
-          </button>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <button type="button" class="btn-secondary" id="recipeAiCancelBtn" style="display:none;min-height:40px;padding:8px 12px;font-size:12.5px;">Cancel</button>
+            <button type="button" class="btn-ai-fill" id="recipeAiFillBtn" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 19l-1.9-6.4L4 10.7l6.1-1.9L12 3z"/>
+              </svg>
+              <span id="recipeAiFillBtnLabel">Auto-fill with AI</span>
+            </button>
+          </div>
         </div>
         <div class="ai-status-msg" id="recipeAiStatus"></div>
         <div class="ai-quick-key-row" id="recipeAiQuickKeyRow">
@@ -3982,6 +4413,11 @@
         </div>
         <button type="button" class="btn-secondary" id="settingsForceSyncBtn" style="width:100%;">Sync Now</button>
       </div>
+      <div class="settings-section" style="margin-top:12px;margin-bottom:0;">
+        <h3 class="settings-section-title">Share &amp; Android App</h3>
+        <p class="settings-section-sub">Open the QR code or download link for Ebba &amp; Pierre’s phones.</p>
+        <button type="button" class="btn-secondary" id="settingsOpenShareBtn" style="width:100%;">Install / Share Link &amp; QR</button>
+      </div>
     </div>
   </div>
 
@@ -4002,12 +4438,17 @@
       const SUPABASE_URL = 'https://dorbjxgkvscmnkgtcspy.supabase.co';
       const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvcmJqeGdrdnNjbW5rZ3Rjc3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NDAzODEsImV4cCI6MjExMTExNjM4MX0.26_AdkilSwylnjSkAfSPQqQIc0eftTjCucopHdPlgh8';
       const SUPABASE_RECIPE_BUCKET = 'recipe-images';
-      const GEMINI_MODEL_ID = 'gemini-3.6-flash';
-      const GEMINI_FALLBACK_MODEL_ID = 'gemini-3.5-flash';
+      const GEMINI_MODEL_ID = 'gemini-4-hydrogen';
+      const GEMINI_MODEL_CHAIN = [
+        { id: 'gemini-4-hydrogen', thinkingLevel: 'low' },
+        { id: 'gemini-3.8-flash', thinkingLevel: 'low' },
+        { id: 'gemini-3.6-flash', thinkingLevel: null },
+        { id: 'gemini-3.5-flash-lite', thinkingLevel: null }
+      ];
       const APP_PUBLIC_URL = 'https://pierre38610.github.io/pierre-ebba-lists/';
       const APK_DOWNLOAD_URL = 'https://github.com/Pierre38610/pierre-ebba-lists/releases/download/android-latest/pierre-ebba.apk';
-      const LATEST_APK_VERSION = '1.4.0'; // Must match android/app/build.gradle.kts versionName
-      const WEB_BUILD_VERSION = '2026-11-24.1';
+      const LATEST_APK_VERSION = '1.5.0'; // Must match android/app/build.gradle.kts versionName
+      const WEB_BUILD_VERSION = '2026-12-02.1';
 
       const STORAGE_KEYS = {
         STATE: 'pe_shared_state_v2',
@@ -4578,7 +5019,13 @@
               petitMot: state.petitMot || null,
               weeklyQuizDoneWeekKey: doneThisWeek ? curWeek.weekKey : '',
               myWordDoneDateKey: myWordToday ? streakInfo.todayKey : '',
-              currentWordStreak: streakInfo.coupleStreak || 0
+              currentWordStreak: streakInfo.coupleStreak || 0,
+              notifPrefs: {
+                mot: notifPrefs.mot !== false,
+                lists: notifPrefs.lists !== false,
+                recipes: notifPrefs.recipes !== false,
+                words: notifPrefs.words !== false
+              }
             }));
           }
         } catch (_) {}
@@ -4596,13 +5043,21 @@
           click: APP_PUBLIC_URL + '?tab=' + encodeURIComponent(tab),
           icon: APP_PUBLIC_URL + 'icon-192.png'
         };
-        try {
-          await fetch('https://ntfy.sh/', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-        } catch (_) {}
+        const bodyStr = JSON.stringify(payload);
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const res = await fetch('https://ntfy.sh/', {
+              method: 'POST',
+              keepalive: true,
+              headers: { 'Content-Type': 'application/json' },
+              body: bodyStr
+            });
+            if (res.ok) return;
+          } catch (_) {}
+          if (attempt === 0) {
+            await new Promise((r) => setTimeout(r, 800));
+          }
+        }
       }
 
       function notifyPartner(opts) {
@@ -4910,16 +5365,20 @@
         const dot = $('notifStatusDot');
         if (!dot) return;
         let active = false;
+        let batteryRestricted = false;
         if (isNativeApk()) {
           try {
             active = window.AndroidBridge.hasNotificationPermission() && window.AndroidBridge.isLivePushEnabled();
+            if (typeof window.AndroidBridge.isIgnoringBatteryOptimizations === 'function') {
+              batteryRestricted = !window.AndroidBridge.isIgnoringBatteryOptimizations();
+            }
           } catch (_) {
             active = true;
           }
         } else {
           active = ('Notification' in window && Notification.permission === 'granted');
         }
-        dot.classList.toggle('active', active);
+        dot.classList.toggle('active', active && !batteryRestricted);
       }
 
       // ==========================================
@@ -6297,6 +6756,7 @@
       }
 
       function renderAll() {
+        renderSundaySpotlight();
         renderPetitMot();
         renderCards();
         renderRecipes();
@@ -6694,6 +7154,12 @@
         $('listsTabView').style.display = isLists ? 'block' : 'none';
         $('recipesTabView').style.display = isRecipes ? 'block' : 'none';
         $('wordsTabView').style.display = isWords ? 'block' : 'none';
+        const activePane = isRecipes ? $('recipesTabView') : (isWords ? $('wordsTabView') : $('listsTabView'));
+        if (activePane) {
+          activePane.classList.remove('tab-pane-anim');
+          void activePane.offsetWidth;
+          activePane.classList.add('tab-pane-anim');
+        }
 
         $('fabLabel').textContent = isRecipes ? 'Log Recipe' : (isWords ? 'Add Word' : 'New');
         updateFabVisibility();
@@ -6767,25 +7233,48 @@
         return out;
       }
 
-      // Pipeline B (AI API Only): in-memory JPEG resize (maxWidth: 1024px, quality: 0.75)
-      // Releases canvas memory and temporary ObjectURL immediately after extraction.
-      function compressImageForAiOnly(photoItem, maxDim = 1024, quality = 0.75) {
+      // Pipeline B (AI API Only): in-memory JPEG resize (maxWidth: 768px, quality: 0.72)
+      // Fetches remote URLs cleanly to avoid CORS cache tainting and times out at 12s.
+      async function compressImageForAiOnly(photoItem, maxDim = 768, quality = 0.72) {
+        let tempUrl = null;
+        let srcUrl = '';
+        if (photoItem.kind === 'local-file' && photoItem.file) {
+          tempUrl = URL.createObjectURL(photoItem.file);
+          srcUrl = tempUrl;
+        } else if (photoItem.remoteUrl || photoItem.previewUrl) {
+          const rawUrl = photoItem.remoteUrl || photoItem.previewUrl;
+          if (rawUrl.startsWith('http')) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 12000);
+            try {
+              const resp = await fetch(rawUrl, { mode: 'cors', cache: 'no-store', signal: ctrl.signal });
+              if (!resp.ok) throw new Error('Image fetch failed');
+              const blob = await resp.blob();
+              tempUrl = URL.createObjectURL(blob);
+              srcUrl = tempUrl;
+            } finally {
+              clearTimeout(timer);
+            }
+          } else {
+            srcUrl = rawUrl;
+          }
+        }
+        if (!srcUrl) {
+          throw new Error('No image source available for AI');
+        }
         return new Promise((resolve, reject) => {
-          let tempUrl = null;
-          let srcUrl = '';
-          if (photoItem.kind === 'local-file' && photoItem.file) {
-            tempUrl = URL.createObjectURL(photoItem.file);
-            srcUrl = tempUrl;
-          } else if (photoItem.remoteUrl || photoItem.previewUrl) {
-            srcUrl = photoItem.remoteUrl || photoItem.previewUrl;
-          }
-          if (!srcUrl) {
-            reject(new Error('No image source available for AI'));
-            return;
-          }
           const img = new Image();
-          if (srcUrl.startsWith('http')) img.crossOrigin = 'anonymous';
+          let settled = false;
+          const timeoutId = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            if (tempUrl) URL.revokeObjectURL(tempUrl);
+            reject(new Error('Image decode timed out'));
+          }, 12000);
           img.onload = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeoutId);
             const canvas = document.createElement('canvas');
             try {
               let w = img.naturalWidth || img.width;
@@ -6815,6 +7304,9 @@
             }
           };
           img.onerror = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeoutId);
             if (tempUrl) URL.revokeObjectURL(tempUrl);
             reject(new Error('Could not decode image for AI analysis'));
           };
@@ -7094,7 +7586,7 @@
         if (!btn) return;
         const hasPhoto = recipeFormPhotos.length > 0;
         const hasTitle = ($('recipeTitleInput').value || '').trim().length > 0;
-        btn.disabled = !(hasPhoto && hasTitle);
+        btn.disabled = !(hasPhoto || hasTitle);
       }
 
       function setRecipeAiStatus(type, msg) {
@@ -8043,67 +8535,109 @@
 
       $('recipeTitleInput').addEventListener('input', updateRecipeAiButtonState);
 
-      async function callGeminiRecipeEndpoint(apiKey, modelId, promptParts, signal) {
+      function extractGeminiJsonText(payload) {
+        const parts = payload &&
+          payload.candidates &&
+          payload.candidates[0] &&
+          payload.candidates[0].content &&
+          payload.candidates[0].content.parts;
+        if (!Array.isArray(parts) || !parts.length) return '';
+        const textPart = parts.find((p) => p && !p.thought && typeof p.text === 'string' && p.text.trim())
+          || parts.find((p) => p && typeof p.text === 'string' && p.text.trim());
+        if (!textPart) return '';
+        let raw = textPart.text.trim();
+        raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+        const firstBrace = raw.indexOf('{');
+        const lastBrace = raw.lastIndexOf('}');
+        if (firstBrace >= 0 && lastBrace > firstBrace) {
+          raw = raw.slice(firstBrace, lastBrace + 1);
+        }
+        return raw;
+      }
+
+      async function callGeminiRecipeEndpoint(apiKey, modelCfg, promptParts, userSignal, includeThinking = true) {
+        const modelId = typeof modelCfg === 'string' ? modelCfg : modelCfg.id;
+        const thinkingLevel = (typeof modelCfg === 'object' && modelCfg) ? modelCfg.thinkingLevel : null;
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const generationConfig = {
+          temperature: 0.3,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              title: { type: 'STRING' },
+              category: {
+                type: 'STRING',
+                enum: ['pasta', 'meat', 'seafood', 'veggie', 'soup', 'dessert', 'breakfast', 'other']
+              },
+              prepTime: { type: 'STRING' },
+              cookTime: { type: 'STRING' },
+              servings: { type: 'STRING' },
+              description: { type: 'STRING' },
+              ingredients: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    quantity: { type: 'STRING' },
+                    unit: { type: 'STRING' },
+                    name: { type: 'STRING' }
+                  },
+                  required: ['quantity', 'unit', 'name']
+                }
+              },
+              steps: {
+                type: 'ARRAY',
+                items: { type: 'STRING' }
+              }
+            },
+            required: ['title', 'category', 'prepTime', 'servings', 'description', 'ingredients', 'steps']
+          }
+        };
+        if (includeThinking && thinkingLevel) {
+          generationConfig.thinkingConfig = { thinkingLevel };
+        }
         const body = {
           systemInstruction: {
             parts: [{
-              text: "Tu es un chef cuisinier précis. À partir du nom du plat, des indices visuels visibles sur la photo (ingrédients, garnitures, cuisson, texture, légumes, herbes) et des détails optionnels fournis, déduis la recette complète réaliste en français avec des quantités en unités métriques (g, ml, c. à s., c. à c., pièce). Retourne uniquement un JSON conforme au schéma."
+              text: "Tu es un chef cuisinier précis. À partir du nom du plat, des indices visuels visibles sur la photo (ingrédients, garnitures, cuisson, texture, légumes, herbes) et des détails optionnels fournis, déduis la recette complète réaliste en français avec des quantités en unités métriques (g, ml, c. à s., c. à c., pièce). Si aucun nom de plat n'est donné, identifie-le depuis la photo. Retourne uniquement un JSON conforme au schéma."
             }]
           },
           contents: [{
             role: 'user',
             parts: promptParts
           }],
-          generationConfig: {
-            temperature: 0.3,
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: 'OBJECT',
-              properties: {
-                title: { type: 'STRING' },
-                category: {
-                  type: 'STRING',
-                  enum: ['pasta', 'meat', 'seafood', 'veggie', 'soup', 'dessert', 'breakfast', 'other']
-                },
-                prepTime: { type: 'STRING' },
-                cookTime: { type: 'STRING' },
-                servings: { type: 'STRING' },
-                description: { type: 'STRING' },
-                ingredients: {
-                  type: 'ARRAY',
-                  items: {
-                    type: 'OBJECT',
-                    properties: {
-                      quantity: { type: 'STRING' },
-                      unit: { type: 'STRING' },
-                      name: { type: 'STRING' }
-                    },
-                    required: ['quantity', 'unit', 'name']
-                  }
-                },
-                steps: {
-                  type: 'ARRAY',
-                  items: { type: 'STRING' }
-                }
-              },
-              required: ['title', 'category', 'prepTime', 'servings', 'description', 'ingredients', 'steps']
-            }
-          }
+          generationConfig
         };
-        return fetch(url, {
-          method: 'POST',
-          cache: 'no-store',
-          signal,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
+        const attemptCtrl = new AbortController();
+        const timeoutId = setTimeout(() => attemptCtrl.abort(), 28000);
+        const onUserAbort = () => attemptCtrl.abort();
+        if (userSignal) {
+          if (userSignal.aborted) {
+            clearTimeout(timeoutId);
+            throw new DOMException('Aborted', 'AbortError');
+          }
+          userSignal.addEventListener('abort', onUserAbort, { once: true });
+        }
+        try {
+          return await fetch(url, {
+            method: 'POST',
+            cache: 'no-store',
+            signal: attemptCtrl.signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+        } finally {
+          clearTimeout(timeoutId);
+          if (userSignal) userSignal.removeEventListener('abort', onUserAbort);
+        }
       }
 
       async function runRecipeAiAutofill() {
         const title = ($('recipeTitleInput').value || '').trim();
-        if (!recipeFormPhotos.length || !title) {
-          setRecipeAiStatus('error', 'Please add at least one photo and a dish title first.');
+        const hasPhoto = recipeFormPhotos.length > 0;
+        if (!hasPhoto && !title) {
+          setRecipeAiStatus('error', 'Please add a photo or a dish title first.');
           return;
         }
         const apiKey = (localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
@@ -8120,10 +8654,12 @@
 
         $('recipeAiQuickKeyRow').classList.remove('visible');
         const btn = $('recipeAiFillBtn');
+        const cancelBtn = $('recipeAiCancelBtn');
         const lbl = $('recipeAiFillBtnLabel');
         btn.disabled = true;
-        lbl.textContent = 'Analyzing photo...';
-        setRecipeAiStatus('', 'Compressing preview for AI and analyzing dish...');
+        if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+        lbl.textContent = hasPhoto ? 'Analyzing photo...' : 'Drafting recipe...';
+        setRecipeAiStatus('', hasPhoto ? 'Preparing image for AI...' : 'Drafting recipe from dish title...');
 
         if (recipeAiAbortCtrl) {
           try { recipeAiAbortCtrl.abort(); } catch (_) {}
@@ -8131,42 +8667,83 @@
         recipeAiAbortCtrl = new AbortController();
 
         try {
-          // Pipeline B: compress in-memory only for Gemini API
-          const { mimeType, base64 } = await compressImageForAiOnly(recipeFormPhotos[0], 1024, 0.75);
           const hints = ($('recipeAiHintsInput').value || '').trim();
-          const userText = `Nom de la recette : ${title}${hints ? `\nDétails rapides : ${hints}` : ''}`;
-          const promptParts = [
-            { text: userText },
-            { inlineData: { mimeType, data: base64 } }
-          ];
+          const userText = [
+            title ? `Nom de la recette : ${title}` : 'Identifie ce plat à partir de la photo et rédige sa recette complète.',
+            hints ? `Détails rapides : ${hints}` : ''
+          ].filter(Boolean).join('\n');
+          const promptParts = [{ text: userText }];
 
-          let res = await callGeminiRecipeEndpoint(apiKey, GEMINI_MODEL_ID, promptParts, recipeAiAbortCtrl.signal);
-          if (res.status === 503 && GEMINI_FALLBACK_MODEL_ID) {
-            res = await callGeminiRecipeEndpoint(apiKey, GEMINI_FALLBACK_MODEL_ID, promptParts, recipeAiAbortCtrl.signal);
+          if (hasPhoto) {
+            try {
+              const { mimeType, base64 } = await compressImageForAiOnly(recipeFormPhotos[0], 768, 0.72);
+              if (base64) {
+                promptParts.push({ inlineData: { mimeType, data: base64 } });
+              }
+            } catch (imgErr) {
+              if (!title) {
+                throw imgErr;
+              }
+              setRecipeAiStatus('', 'Photo format unsupported for AI — generating from dish title...');
+            }
           }
 
-          if (!res.ok) {
-            if (res.status === 429) {
-              throw new Error('Free Tier rate limit reached (HTTP 429). Wait a moment and try again.');
+          let parsed = null;
+          let usedModelId = GEMINI_MODEL_ID;
+          let lastErrorMsg = 'Gemini API request failed';
+
+          for (const modelCfg of GEMINI_MODEL_CHAIN) {
+            if (recipeAiAbortCtrl.signal.aborted) {
+              throw new DOMException('Aborted', 'AbortError');
             }
+            lbl.textContent = `Asking ${modelCfg.id}...`;
+            setRecipeAiStatus('', `Generating recipe with ${modelCfg.id}...`);
+
+            let res = null;
+            try {
+              res = await callGeminiRecipeEndpoint(apiKey, modelCfg, promptParts, recipeAiAbortCtrl.signal, true);
+              if (res.status === 400 && modelCfg.thinkingLevel) {
+                res = await callGeminiRecipeEndpoint(apiKey, modelCfg, promptParts, recipeAiAbortCtrl.signal, false);
+              }
+            } catch (netErr) {
+              if (recipeAiAbortCtrl.signal.aborted) throw netErr;
+              lastErrorMsg = `${modelCfg.id} timed out or failed (${(netErr && netErr.message) || 'network error'})`;
+              continue;
+            }
+
             if (res.status === 401 || res.status === 403) {
               throw new Error('Invalid or unauthorized Gemini API key. Check your key in Settings.');
             }
-            const errJson = await res.json().catch(() => ({}));
-            throw new Error((errJson.error && errJson.error.message) || `Gemini API error (${res.status})`);
+
+            if (!res.ok) {
+              const errJson = await res.json().catch(() => ({}));
+              const errDetail = (errJson.error && errJson.error.message) || `HTTP ${res.status}`;
+              lastErrorMsg = `${modelCfg.id}: ${errDetail}`;
+              if ([404, 429, 500, 502, 503, 504].includes(res.status)) {
+                continue;
+              }
+              throw new Error(lastErrorMsg);
+            }
+
+            const payload = await res.json();
+            const rawText = extractGeminiJsonText(payload);
+            if (!rawText) {
+              lastErrorMsg = `${modelCfg.id}: empty response`;
+              continue;
+            }
+            try {
+              parsed = JSON.parse(rawText);
+              usedModelId = modelCfg.id;
+              break;
+            } catch (_) {
+              lastErrorMsg = `${modelCfg.id}: invalid JSON response`;
+              continue;
+            }
           }
 
-          const payload = await res.json();
-          const rawText = payload &&
-            payload.candidates &&
-            payload.candidates[0] &&
-            payload.candidates[0].content &&
-            payload.candidates[0].content.parts &&
-            payload.candidates[0].content.parts[0] &&
-            payload.candidates[0].content.parts[0].text;
-
-          if (!rawText) throw new Error('Empty response from Gemini');
-          const parsed = JSON.parse(rawText);
+          if (!parsed) {
+            throw new Error(lastErrorMsg || 'All Gemini models are busy. Please try again in a moment.');
+          }
 
           // Pre-fill form fields WITHOUT auto-saving
           if (parsed.title) $('recipeTitleInput').value = parsed.title;
@@ -8199,17 +8776,28 @@
             $('recipeInstructionsInput').value = formattedSteps;
           }
 
-          setRecipeAiStatus('ok', 'Form pre-filled. Review or adjust any field below, then tap Save to Recipe Dex.');
+          setRecipeAiStatus('ok', `Recipe drafted with ${usedModelId} — review or adjust any field below, then tap Save to Recipe Dex.`);
         } catch (err) {
-          if (err && err.name === 'AbortError') return;
+          if (err && err.name === 'AbortError') {
+            setRecipeAiStatus('', 'AI auto-fill cancelled.');
+            return;
+          }
           setRecipeAiStatus('error', (err && err.message) ? err.message : 'AI analysis failed.');
         } finally {
           lbl.textContent = 'Auto-fill with AI';
+          if (cancelBtn) cancelBtn.style.display = 'none';
           updateRecipeAiButtonState();
         }
       }
 
       $('recipeAiFillBtn').onclick = runRecipeAiAutofill;
+      if ($('recipeAiCancelBtn')) {
+        $('recipeAiCancelBtn').onclick = () => {
+          if (recipeAiAbortCtrl) {
+            try { recipeAiAbortCtrl.abort(); } catch (_) {}
+          }
+        };
+      }
       $('recipeAiQuickKeySaveBtn').onclick = () => {
         const key = ($('recipeAiQuickKeyInput').value || '').trim();
         if (!key) {
@@ -8988,6 +9576,11 @@
         if (readyBadge) {
           readyBadge.style.display = (isSundayToday() && !doneThisWeek && partnerWordCount > 0) ? 'inline-flex' : 'none';
         }
+        const quizModeBtn = $('wordsModeQuizBtn');
+        if (quizModeBtn) {
+          quizModeBtn.classList.toggle('sunday-featured', isSundayToday() && !doneThisWeek);
+        }
+        renderSundaySpotlight();
       }
 
       function renderWordFilterPills() {
@@ -9343,11 +9936,232 @@
         return copy;
       }
 
-      function buildQuizQuestions(targetLang, mode) {
+      function levenshteinDist(a, b) {
+        const m = a.length;
+        const n = b.length;
+        if (!m) return n;
+        if (!n) return m;
+        const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+        for (let j = 1; j <= n; j++) dp[0][j] = j;
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          }
+        }
+        return dp[m][n];
+      }
+
+      let quizSfxMuted = (() => {
+        try { return localStorage.getItem('pe_quiz_sfx_muted') === '1'; } catch (_) { return false; }
+      })();
+
+      function playQuizSfx(ok) {
+        if (quizSfxMuted) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          if (ok) {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.08);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.23);
+          } else {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(155, now + 0.14);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.start(now);
+            osc.stop(now + 0.19);
+          }
+          setTimeout(() => { try { ctx.close(); } catch (_) {} }, 350);
+        } catch (_) {}
+      }
+
+      function renderSundaySpotlight() {
+        const el = $('sundayQuizSpotlight');
+        const navPill = $('bottomNavQuizPill');
+        const wordsTabBtn = $('tabBtnWords');
+        const sunday = isSundayToday();
+        const me = currentUser || 'Pierre';
+        const partner = getPartnerName(me);
+        const curWeek = getIsoWeekInfo();
+        const results = (state.quizResults || []).filter((r) => r && r.mode === 'weekly' && r.weekKey === curWeek.weekKey);
+        const myRes = results.find((r) => r.player === me);
+        const partnerRes = results.find((r) => r.player === partner);
+        const myTargetLang = me === 'Ebba' ? 'fr' : 'sv';
+        const poolCount = getActiveWords().filter((w) => w.lang === myTargetLang).length;
+
+        if (navPill) {
+          navPill.classList.toggle('visible', sunday && !myRes);
+        }
+        if (wordsTabBtn) {
+          wordsTabBtn.classList.toggle('sunday-quiz-tab', sunday && !myRes);
+        }
+        if (!el) return;
+        if (!sunday) {
+          el.classList.remove('visible', 'completed');
+          el.innerHTML = '';
+          return;
+        }
+
+        el.classList.add('visible');
+        el.classList.toggle('completed', !!myRes);
+
+        if (myRes) {
+          el.innerHTML = `
+            <div class="sunday-spotlight-left">
+              <div class="sunday-trophy-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              </div>
+              <div>
+                <div class="sunday-spotlight-kicker">Week ${curWeek.weekNum} Complete</div>
+                <h2 class="sunday-spotlight-title">You scored ${myRes.score}/${myRes.total} (${myRes.pct}%)</h2>
+                <p class="sunday-spotlight-sub">${partnerRes ? `${escapeHtml(partner)} scored ${partnerRes.score}/${partnerRes.total} (${partnerRes.pct}%)` : `Waiting for ${escapeHtml(partner)} to finish today’s quiz`}</p>
+              </div>
+            </div>
+            <button type="button" class="sunday-cta-btn" id="sundaySpotlightGoBtn">Scoreboard</button>
+          `;
+        } else {
+          const subLine = partnerRes
+            ? `${escapeHtml(partner)} already scored ${partnerRes.score}/${partnerRes.total} — your turn!`
+            : (poolCount > 0 ? 'Match pairs, translate, build words & listen' : `Waiting for ${escapeHtml(partner)} to add a word`);
+          el.innerHTML = `
+            <div class="sunday-spotlight-left">
+              <div class="sunday-trophy-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              </div>
+              <div>
+                <div class="sunday-spotlight-kicker"><span class="sunday-live-dot"></span> Sunday Quiz Day</div>
+                <h2 class="sunday-spotlight-title">Week ${curWeek.weekNum} Language Match</h2>
+                <p class="sunday-spotlight-sub">${subLine}</p>
+              </div>
+            </div>
+            <button type="button" class="sunday-cta-btn" id="sundaySpotlightGoBtn">Play Quiz &rarr;</button>
+          `;
+        }
+
+        const goBtn = $('sundaySpotlightGoBtn');
+        if (goBtn) {
+          goBtn.onclick = () => {
+            switchMainTab('quiz');
+            setTimeout(() => {
+              const banner = $('weeklyQuizBanner');
+              if (banner) banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 60);
+          };
+        }
+      }
+
+      function makeMatchQuestion(poolWords) {
+        const subset = shuffleArr(poolWords).slice(0, Math.min(4, poolWords.length));
+        return {
+          type: 'match',
+          wordObj: subset[0],
+          dir: 'match',
+          pairs: subset.map((w) => ({ id: w.id, word: w.word, meaning: w.meaning, lang: w.lang, wordObj: w })),
+          leftItems: shuffleArr(subset.map((w) => ({ id: w.id, text: w.word, lang: w.lang }))),
+          rightItems: shuffleArr(subset.map((w) => ({ id: w.id, text: w.meaning }))),
+          matchedIds: [],
+          selectedLeft: null,
+          selectedRight: null,
+          wrongFlash: null,
+          mistakes: 0,
+          correctAnswer: subset.map((w) => `${w.word} = ${w.meaning}`).join(' · '),
+          userChoice: null,
+          isCorrect: null
+        };
+      }
+
+      function makeScrambleQuestion(wordObj, allPool) {
+        const cleanTarget = String(wordObj.word || '').trim();
+        const wordsSplit = cleanTarget.split(/\s+/).filter(Boolean);
+        let tokens = [];
+        let joinWithSpace = false;
+
+        if (wordsSplit.length > 1 || cleanTarget.length > 12) {
+          joinWithSpace = true;
+          const extraWords = shuffleArr(
+            allPool
+              .filter((w) => w.id !== wordObj.id && w.lang === wordObj.lang)
+              .flatMap((w) => String(w.word || '').trim().split(/\s+/))
+              .filter((tok) => tok && !wordsSplit.includes(tok))
+          ).slice(0, 2);
+          tokens = shuffleArr([...wordsSplit, ...extraWords]).map((t, i) => ({ id: i, text: t }));
+        } else {
+          const chars = Array.from(cleanTarget);
+          const extraPool = wordObj.lang === 'sv' ? ['ä', 'ö', 'å', 'k', 's', 'r', 'n', 't'] : ['é', 'è', 'a', 'e', 's', 'r', 't', 'l'];
+          const extras = shuffleArr(extraPool.filter((c) => !chars.includes(c))).slice(0, 2);
+          tokens = shuffleArr([...chars, ...extras]).map((t, i) => ({ id: i, text: t }));
+        }
+
+        return {
+          wordObj,
+          type: 'scramble',
+          dir: 'en_to_target',
+          prompt: wordObj.meaning,
+          promptLang: 'en',
+          correctAnswer: cleanTarget,
+          joinWithSpace,
+          bank: tokens,
+          pickedIndices: [],
+          userChoice: null,
+          isCorrect: null
+        };
+      }
+
+      function makeTypeQuestion(wordObj, typeMode) {
+        const isTarget = typeMode === 'type_target';
+        return {
+          wordObj,
+          type: typeMode,
+          dir: isTarget ? 'en_to_target' : 'target_to_en',
+          prompt: isTarget ? wordObj.meaning : wordObj.word,
+          promptLang: isTarget ? 'en' : wordObj.lang,
+          correctAnswer: isTarget ? wordObj.word : wordObj.meaning,
+          hintRevealed: false,
+          feedbackNote: '',
+          choices: [],
+          userChoice: null,
+          isCorrect: null
+        };
+      }
+
+      function makeChoiceOrListenQuestion(wordObj, sameLangPool, isListen) {
+        const byLen = [...sameLangPool].sort((a, b) =>
+          Math.abs(String(a.meaning || '').length - String(wordObj.meaning || '').length) -
+          Math.abs(String(b.meaning || '').length - String(wordObj.meaning || '').length)
+        );
+        const distractors = shuffleArr(byLen.slice(0, 6)).slice(0, 3);
+        const choices = Array.from(new Set(shuffleArr([wordObj.meaning, ...distractors.map((d) => d.meaning)])));
+        return {
+          wordObj,
+          type: isListen ? 'listen' : 'choice',
+          dir: 'target_to_en',
+          prompt: wordObj.word,
+          promptLang: wordObj.lang,
+          correctAnswer: wordObj.meaning,
+          choices,
+          userChoice: null,
+          isCorrect: null
+        };
+      }
+
+      function buildQuizQuestions(targetLang, mode, customWordsPool = null) {
         const allActive = getActiveWords();
-        const filtered = targetLang === 'both'
-          ? allActive
-          : allActive.filter((w) => w.lang === targetLang);
+        const filtered = Array.isArray(customWordsPool) && customWordsPool.length
+          ? customWordsPool
+          : (targetLang === 'both' ? allActive : allActive.filter((w) => w.lang === targetLang));
 
         if (!filtered.length) return [];
 
@@ -9369,63 +10183,64 @@
         const unmasteredRest = rest.filter((w) => !(Array.isArray(w.masteredBy) && w.masteredBy.includes(me)));
         const masteredRest = rest.filter((w) => Array.isArray(w.masteredBy) && w.masteredBy.includes(me));
 
-        const picked = [
+        const orderedPool = [
           ...shuffleArr(recent),
           ...shuffleArr(unmasteredRest),
           ...shuffleArr(masteredRest)
-        ].slice(0, 10);
+        ];
 
-        return picked.map((wordObj, idx) => {
-          const dir = idx % 2 === 0 ? 'target_to_en' : 'en_to_target';
-          const sameLangPool = filtered.filter((x) => x.lang === wordObj.lang && x.id !== wordObj.id);
-          const canDoChoices = sameLangPool.length >= 1;
+        const picked = orderedPool.slice(0, 10);
+        if (picked.length === 1) {
+          return [makeTypeQuestion(picked[0], 'type_target')];
+        }
 
-          if (!canDoChoices) {
-            return {
-              wordObj,
-              type: 'type',
-              dir: 'target_to_en',
-              prompt: wordObj.word,
-              promptLang: wordObj.lang,
-              correctAnswer: wordObj.meaning,
-              choices: [],
-              userChoice: null,
-              isCorrect: null
-            };
+        const questions = [];
+        const matchUsedIds = new Set();
+
+        if (filtered.length >= 3) {
+          const m1Pool = shuffleArr(orderedPool.slice(0, Math.min(8, orderedPool.length))).slice(0, Math.min(4, orderedPool.length));
+          questions.push(makeMatchQuestion(m1Pool));
+          m1Pool.forEach((w) => matchUsedIds.add(w.id));
+        }
+
+        if (filtered.length >= 6) {
+          const remainingForMatch = orderedPool.filter((w) => !matchUsedIds.has(w.id));
+          const m2Pool = (remainingForMatch.length >= 3 ? remainingForMatch : shuffleArr(orderedPool)).slice(0, Math.min(4, orderedPool.length));
+          questions.push(makeMatchQuestion(m2Pool));
+        }
+
+        const voiceWord = picked.find((w) => w.audioId) || picked[0];
+        let listenAdded = false;
+
+        picked.forEach((w, idx) => {
+          if (questions.length >= 10) return;
+          const sameLangPool = filtered.filter((x) => x.lang === w.lang && x.id !== w.id);
+          if (!listenAdded && w.id === voiceWord.id && sameLangPool.length >= 2) {
+            questions.push(makeChoiceOrListenQuestion(w, sameLangPool, true));
+            listenAdded = true;
+            return;
           }
-
-          const distractors = shuffleArr(sameLangPool).slice(0, 3);
-          if (dir === 'target_to_en') {
-            const choices = shuffleArr([wordObj.meaning, ...distractors.map((d) => d.meaning)]);
-            return {
-              wordObj,
-              type: 'choice',
-              dir,
-              prompt: wordObj.word,
-              promptLang: wordObj.lang,
-              correctAnswer: wordObj.meaning,
-              choices: Array.from(new Set(choices)),
-              userChoice: null,
-              isCorrect: null
-            };
+          const mod = idx % 5;
+          if (mod === 0 || mod === 3) {
+            questions.push(makeTypeQuestion(w, 'type_target'));
+          } else if (mod === 1) {
+            questions.push(makeScrambleQuestion(w, filtered));
+          } else if (mod === 2) {
+            questions.push(makeTypeQuestion(w, 'type_en'));
+          } else if (sameLangPool.length >= 2) {
+            questions.push(makeChoiceOrListenQuestion(w, sameLangPool, false));
           } else {
-            const choices = shuffleArr([wordObj.word, ...distractors.map((d) => d.word)]);
-            return {
-              wordObj,
-              type: 'choice',
-              dir,
-              prompt: wordObj.meaning,
-              promptLang: 'en',
-              correctAnswer: wordObj.word,
-              choices: Array.from(new Set(choices)),
-              userChoice: null,
-              isCorrect: null
-            };
+            questions.push(makeTypeQuestion(w, 'type_target'));
           }
         });
+
+        return shuffleArr(questions).slice(0, 10);
       }
 
       function isSundayToday(date = new Date()) {
+        try {
+          if (new URLSearchParams(window.location.search).get('previewSunday') === '1') return true;
+        } catch (_) {}
         return date.getDay() === 0;
       }
 
@@ -9457,7 +10272,7 @@
         });
       }
 
-      function startQuiz(mode, targetLang = null) {
+      function startQuiz(mode, targetLang = null, customWordsPool = null) {
         if (!isSundayToday()) {
           showToast('The quiz is only available on Sundays! 🏆');
           return;
@@ -9466,7 +10281,7 @@
         const resolvedLang = mode === 'weekly'
           ? (me === 'Ebba' ? 'fr' : 'sv')
           : (targetLang || (me === 'Ebba' ? 'fr' : 'sv'));
-        const questions = buildQuizQuestions(resolvedLang, mode);
+        const questions = buildQuizQuestions(resolvedLang, mode, customWordsPool);
         if (!questions.length) {
           showToast('Add some words in that language first!');
           return;
@@ -9479,6 +10294,8 @@
           questions,
           index: 0,
           score: 0,
+          combo: 0,
+          bestCombo: 0,
           answered: false,
           finished: false
         };
@@ -9486,15 +10303,27 @@
         renderQuizSection();
       }
 
+      function recordQuizQuestionOutcome(q, isOk) {
+        q.isCorrect = isOk;
+        if (isOk) {
+          quizSession.score++;
+          quizSession.combo++;
+          if (quizSession.combo > quizSession.bestCombo) quizSession.bestCombo = quizSession.combo;
+        } else {
+          quizSession.combo = 0;
+        }
+        quizSession.answered = true;
+        playQuizSfx(isOk);
+        vibrate(isOk ? 14 : 30);
+        renderQuizSection();
+      }
+
       function answerQuizChoice(selected) {
         if (!quizSession || quizSession.answered || quizSession.finished) return;
         const q = quizSession.questions[quizSession.index];
         q.userChoice = selected;
-        q.isCorrect = normalizeAnswerStr(selected) === normalizeAnswerStr(q.correctAnswer);
-        if (q.isCorrect) quizSession.score++;
-        quizSession.answered = true;
-        vibrate(q.isCorrect ? 12 : 25);
-        renderQuizSection();
+        const ok = normalizeAnswerStr(selected) === normalizeAnswerStr(q.correctAnswer);
+        recordQuizQuestionOutcome(q, ok);
       }
 
       function submitQuizTypedAnswer(typedVal) {
@@ -9503,12 +10332,86 @@
         if (!clean) return;
         const q = quizSession.questions[quizSession.index];
         q.userChoice = clean;
+        q.feedbackNote = '';
+
+        const rawLower = clean.toLowerCase();
+        const targetLower = String(q.correctAnswer || '').trim().toLowerCase();
         const normTyped = normalizeAnswerStr(clean);
         const normTarget = normalizeAnswerStr(q.correctAnswer);
-        q.isCorrect = normTyped === normTarget || (normTarget.length >= 4 && normTarget.split(/[\s,;/]+/).includes(normTyped));
-        if (q.isCorrect) quizSession.score++;
-        quizSession.answered = true;
-        vibrate(q.isCorrect ? 12 : 25);
+        const altAnswers = normTarget.split(/[,;/]+/).map((s) => s.trim()).filter(Boolean);
+
+        let isOk = false;
+        if (rawLower === targetLower) {
+          isOk = true;
+        } else if (normTyped === normTarget || (q.type === 'type_en' && altAnswers.includes(normTyped))) {
+          isOk = true;
+          if (q.type === 'type_target' && rawLower !== targetLower) {
+            q.feedbackNote = `Watch the accents: ${q.correctAnswer}`;
+          }
+        } else if (normTarget.length >= 6 && levenshteinDist(normTyped, normTarget) <= 1) {
+          isOk = true;
+          q.feedbackNote = `Almost exact! Spelling: ${q.correctAnswer}`;
+        }
+
+        recordQuizQuestionOutcome(q, isOk);
+      }
+
+      function submitQuizScramble() {
+        if (!quizSession || quizSession.answered || quizSession.finished) return;
+        const q = quizSession.questions[quizSession.index];
+        if (!q || !q.pickedIndices.length) return;
+        const built = q.pickedIndices
+          .map((idx) => (q.bank[idx] ? q.bank[idx].text : ''))
+          .join(q.joinWithSpace ? ' ' : '');
+        q.userChoice = built;
+        const ok = normalizeAnswerStr(built) === normalizeAnswerStr(q.correctAnswer);
+        recordQuizQuestionOutcome(q, ok);
+      }
+
+      function handleMatchTileTap(side, itemId) {
+        if (!quizSession || quizSession.answered || quizSession.finished) return;
+        const q = quizSession.questions[quizSession.index];
+        if (!q || q.type !== 'match') return;
+        if (q.matchedIds.includes(itemId)) return;
+
+        if (side === 'left') {
+          q.selectedLeft = q.selectedLeft === itemId ? null : itemId;
+        } else {
+          q.selectedRight = q.selectedRight === itemId ? null : itemId;
+        }
+
+        if (q.selectedLeft && q.selectedRight) {
+          if (q.selectedLeft === q.selectedRight) {
+            q.matchedIds.push(q.selectedLeft);
+            q.selectedLeft = null;
+            q.selectedRight = null;
+            playQuizSfx(true);
+            vibrate(10);
+            if (q.matchedIds.length >= q.pairs.length) {
+              const ok = q.mistakes <= 1;
+              q.userChoice = `${q.pairs.length} pairs (${q.mistakes} mistake${q.mistakes === 1 ? '' : 's'})`;
+              recordQuizQuestionOutcome(q, ok);
+              return;
+            }
+          } else {
+            const badL = q.selectedLeft;
+            const badR = q.selectedRight;
+            q.mistakes++;
+            q.wrongFlash = { left: badL, right: badR };
+            q.selectedLeft = null;
+            q.selectedRight = null;
+            playQuizSfx(false);
+            vibrate(25);
+            renderQuizSection();
+            setTimeout(() => {
+              if (quizSession && quizSession.questions[quizSession.index] === q) {
+                q.wrongFlash = null;
+                renderQuizSection();
+              }
+            }, 340);
+            return;
+          }
+        }
         renderQuizSection();
       }
 
@@ -9596,7 +10499,7 @@
               <h3 style="font-family:var(--font-serif);font-size:23px;font-weight:600;margin:0;">Weekly Language Quiz</h3>
               <p style="font-size:12.5px;color:var(--text-muted);margin:3px 0 0;">
                 ${sundayOpen
-                  ? `🎉 It’s Sunday! You have all day to take Week ${weekInfo.weekNum}’s quiz`
+                  ? `It’s Sunday! Match pairs, type translations, build words &amp; listen.`
                   : `${escapeHtml(weekInfo.rangeLabel)} • Opens every Sunday (all day long)`}
               </p>
             </div>
@@ -9606,13 +10509,13 @@
           <div class="h2h-grid" style="margin-top:0;margin-bottom:14px;">
             <div class="h2h-card pierre">
               <div style="font-size:11.5px;font-weight:700;color:var(--pierre);margin-bottom:4px;">🇫🇷→🇸🇪 Pierre (Swedish)</div>
-              <div style="font-family:var(--font-serif);font-size:22px;font-weight:700;">
+              <div style="font-family:var(--font-serif);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;">
                 ${pierreRes ? `${pierreRes.score}/${pierreRes.total} (${pierreRes.pct}%)` : 'Not taken'}
               </div>
             </div>
             <div class="h2h-card ebba">
               <div style="font-size:11.5px;font-weight:700;color:var(--ebba);margin-bottom:4px;">🇸🇪→🇫🇷 Ebba (French)</div>
-              <div style="font-family:var(--font-serif);font-size:22px;font-weight:700;">
+              <div style="font-family:var(--font-serif);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;">
                 ${ebbaRes ? `${ebbaRes.score}/${ebbaRes.total} (${ebbaRes.pct}%)` : 'Not taken'}
               </div>
             </div>
@@ -9622,18 +10525,18 @@
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               ${myRes
                 ? `<span class="match-score-pill perfect">✓ Completed this week (${myRes.score}/${myRes.total})</span>`
-                : `<button type="button" class="btn-primary" id="startOfficialQuizBtn" style="width:auto;padding:11px 18px;" ${myPoolCount === 0 ? 'disabled' : ''}>
-                    🎯 Take Week ${weekInfo.weekNum} Official Quiz
+                : `<button type="button" class="btn-primary" id="startOfficialQuizBtn" style="width:auto;padding:12px 20px;" ${myPoolCount === 0 ? 'disabled' : ''}>
+                    Take Week ${weekInfo.weekNum} Official Quiz &rarr;
                   </button>`}
               <button type="button" class="btn-secondary" id="practiceSvBtn" style="font-size:12.5px;padding:9px 13px;" ${svCount === 0 ? 'disabled' : ''}>🇸🇪 Practice Swedish</button>
               <button type="button" class="btn-secondary" id="practiceFrBtn" style="font-size:12.5px;padding:9px 13px;" ${frCount === 0 ? 'disabled' : ''}>🇫🇷 Practice French</button>
-              <button type="button" class="btn-secondary" id="practiceBothBtn" style="font-size:12.5px;padding:9px 13px;" ${allWords.length === 0 ? 'disabled' : ''}>🌍 Mixed Practice</button>
+              <button type="button" class="btn-secondary" id="practiceBothBtn" style="font-size:12.5px;padding:9px 13px;" ${allWords.length === 0 ? 'disabled' : ''}>Mixed Practice</button>
             </div>
             ${!myRes && myPoolCount === 0 ? `<p style="font-size:12px;color:var(--text-soft);margin:8px 0 0;">Waiting for ${escapeHtml(partner)} to add at least 1 ${myTargetLang === 'sv' ? 'Swedish' : 'French'} word before you can take your official quiz.</p>` : ''}
           ` : `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--border);">
               <div>
-                <div style="font-size:13.5px;font-weight:700;">🗓 Sunday Quiz Ritual</div>
+                <div style="font-size:13.5px;font-weight:700;">Sunday Quiz Ritual</div>
                 <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">The Weekly Quiz opens every Sunday (all day long)! Keep adding daily words until then.</div>
               </div>
               <span class="card-cat-tag" style="background:rgba(212,175,55,0.16);color:var(--gold);border-color:rgba(212,175,55,0.35);">
@@ -9663,31 +10566,63 @@
           const total = quizSession.questions.length;
           const pct = total ? Math.round((quizSession.score / total) * 100) : 0;
           const praise = pct >= 80
-            ? (quizSession.targetLang === 'sv' ? 'Bra jobbat! 🌟' : 'Très bien ! 🌟')
-            : (pct >= 50 ? 'Nice progress! Keep practicing ✨' : 'Good warm-up — review the words below!');
+            ? (quizSession.targetLang === 'sv' ? 'Bra jobbat!' : 'Très bien !')
+            : (pct >= 50 ? 'Nice progress — keep practicing' : 'Good warm-up — review the words below');
           const missed = quizSession.questions.filter((q) => !q.isCorrect);
+          const missedWords = Array.from(new Map(
+            missed.flatMap((m) => (m.type === 'match' && Array.isArray(m.pairs)) ? m.pairs.map((p) => p.wordObj) : [m.wordObj])
+              .filter(Boolean)
+              .map((w) => [w.id, w])
+          ).values());
+          const confettiDots = pct >= 70
+            ? Array.from({ length: 14 }, (_, i) => {
+                const colors = ['#D4AF37', '#4A6B5D', '#C87D65', '#B68D5E'];
+                return `<span class="quiz-confetti-dot" style="left:${6 + (i * 6.8)}%;background:${colors[i % colors.length]};animation-delay:${(i % 5) * 80}ms;"></span>`;
+              }).join('')
+            : '';
 
           runner.innerHTML = `
-            <div style="text-align:center;padding:8px 0 14px;">
-              <div class="dex-kicker" style="justify-content:center;">${quizSession.mode === 'weekly' ? `Week ${quizSession.weekInfo.weekNum} Official Result` : 'Practice Result'}</div>
-              <div style="font-family:var(--font-serif);font-size:46px;font-weight:700;line-height:1.05;color:var(--gold);margin:4px 0;">
-                ${quizSession.score} / ${total} <span style="font-size:24px;color:var(--text-muted);">(${pct}%)</span>
+            <div class="quiz-confetti-wrap quiz-stage-anim">
+              ${confettiDots}
+              <div style="text-align:center;padding:10px 0 14px;">
+                <div class="dex-kicker" style="justify-content:center;">${quizSession.mode === 'weekly' ? `Week ${quizSession.weekInfo.weekNum} Official Result` : 'Practice Result'}</div>
+                <div style="font-family:var(--font-serif);font-size:46px;font-weight:700;line-height:1.05;color:var(--gold);margin:4px 0;font-variant-numeric:tabular-nums;">
+                  ${quizSession.score} / ${total} <span style="font-size:24px;color:var(--text-muted);">(${pct}%)</span>
+                </div>
+                <p style="font-size:14.5px;font-weight:600;margin:6px 0 4px;">${praise}</p>
+                ${quizSession.bestCombo >= 2 ? `<span class="quiz-combo-pill">Best combo: ${quizSession.bestCombo}&times;</span>` : ''}
               </div>
-              <p style="font-size:14.5px;font-weight:600;margin:6px 0 0;">${praise}</p>
+              ${missedWords.length ? `
+                <div style="margin-bottom:14px;">
+                  <span class="field-label">Words to review (${missedWords.length})</span>
+                  ${missedWords.map((w) => `
+                    <div class="quiz-history-row" style="margin-bottom:6px;">
+                      <div>
+                        <strong>${escapeHtml(w.word)}</strong>
+                        <span style="color:var(--text-muted);margin-left:6px;">${escapeHtml(w.meaning)}</span>
+                      </div>
+                      <button type="button" class="speak-btn ${w.audioId ? 'has-voice' : ''}" data-review-word-id="${escapeHtml(w.id)}" title="Listen">${w.audioId ? '🎙' : '🔊'}</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${missedWords.length ? `<button type="button" class="btn-secondary" id="reviewMissedWordsBtn" style="flex:1;min-width:160px;">Review Missed Words</button>` : ''}
+                <button type="button" class="btn-primary" id="closeQuizRunnerBtn" style="flex:1;min-width:140px;">Done</button>
+              </div>
             </div>
-            ${missed.length ? `
-              <div style="margin-bottom:14px;">
-                <span class="field-label">Words to review</span>
-                ${missed.map((m) => `
-                  <div class="quiz-history-row" style="margin-bottom:6px;">
-                    <strong>${escapeHtml(m.wordObj.word)}</strong>
-                    <span style="color:var(--text-muted);">${escapeHtml(m.wordObj.meaning)}</span>
-                  </div>
-                `).join('')}
-              </div>
-            ` : ''}
-            <button type="button" class="btn-primary" id="closeQuizRunnerBtn">Done</button>
           `;
+          runner.querySelectorAll('[data-review-word-id]').forEach((b) => {
+            b.onclick = () => {
+              const w = missedWords.find((x) => x.id === b.dataset.reviewWordId);
+              if (!w) return;
+              if (w.audioId) playVoiceClip('rev_' + w.id, w.audioId, false, w);
+              else speakWord(w.word, w.lang);
+            };
+          });
+          if ($('reviewMissedWordsBtn')) {
+            $('reviewMissedWordsBtn').onclick = () => startQuiz('practice', quizSession.targetLang, missedWords);
+          }
           $('closeQuizRunnerBtn').onclick = () => {
             quizSession = null;
             updateFabVisibility();
@@ -9699,50 +10634,154 @@
         const q = quizSession.questions[quizSession.index];
         const total = quizSession.questions.length;
         const pctProg = Math.round(((quizSession.index + (quizSession.answered ? 1 : 0)) / total) * 100);
-        const promptHint = q.dir === 'target_to_en'
-          ? `What does this ${q.wordObj.lang === 'sv' ? 'Swedish 🇸🇪' : 'French 🇫🇷'} word mean?`
-          : `How do you say this in ${q.wordObj.lang === 'sv' ? 'Swedish 🇸🇪' : 'French 🇫🇷'}?`;
+        const langName = q.wordObj && q.wordObj.lang === 'sv' ? 'Swedish' : 'French';
+        const langFlag = q.wordObj && q.wordObj.lang === 'sv' ? '🇸🇪' : '🇫🇷';
+
+        let modeTag = 'Quick Pick';
+        let promptHint = `What does this ${langName} ${langFlag} word mean?`;
+        if (q.type === 'match') {
+          modeTag = 'Match Pairs';
+          promptHint = 'Tap a word on the left, then its matching meaning on the right';
+        } else if (q.type === 'type_target') {
+          modeTag = 'Write Translation';
+          promptHint = `Write this in ${langName} ${langFlag}`;
+        } else if (q.type === 'type_en') {
+          modeTag = 'Translate';
+          promptHint = 'Write the English meaning';
+        } else if (q.type === 'scramble') {
+          modeTag = 'Build the Word';
+          promptHint = `Tap tiles to spell it in ${langName} ${langFlag}`;
+        } else if (q.type === 'listen') {
+          modeTag = 'Listen & Choose';
+          promptHint = `Listen closely and pick the English meaning`;
+        }
+
+        const specialChars = q.wordObj && q.wordObj.lang === 'sv'
+          ? ['å', 'ä', 'ö', 'Å', 'Ä', 'Ö']
+          : ['é', 'è', 'ê', 'à', 'ç', 'ô', 'ù', 'œ'];
+
+        let hintDisplay = '';
+        if (q.type === 'type_target' && q.hintRevealed) {
+          const masked = String(q.correctAnswer || '')
+            .split('')
+            .map((ch, i) => (i === 0 || ch === ' ' || ch === '-' ? ch : '_'))
+            .join('');
+          hintDisplay = `<div class="quiz-hint-pill">${escapeHtml(masked)}</div>`;
+        }
+
+        let bodyHtml = '';
+        if (q.type === 'match') {
+          bodyHtml = `
+            <div class="quiz-match-grid">
+              <div class="quiz-match-col" id="quizMatchLeft">
+                ${q.leftItems.map((it) => {
+                  const matched = q.matchedIds.includes(it.id);
+                  const sel = q.selectedLeft === it.id;
+                  const err = q.wrongFlash && q.wrongFlash.left === it.id;
+                  return `<button type="button" class="quiz-match-tile ${matched ? 'matched' : ''} ${sel ? 'selected' : ''} ${err ? 'wrong-flash' : ''}" data-side="left" data-id="${escapeHtml(it.id)}" ${matched || quizSession.answered ? 'disabled' : ''}>${escapeHtml(it.text)}</button>`;
+                }).join('')}
+              </div>
+              <div class="quiz-match-col" id="quizMatchRight">
+                ${q.rightItems.map((it) => {
+                  const matched = q.matchedIds.includes(it.id);
+                  const sel = q.selectedRight === it.id;
+                  const err = q.wrongFlash && q.wrongFlash.right === it.id;
+                  return `<button type="button" class="quiz-match-tile ${matched ? 'matched' : ''} ${sel ? 'selected' : ''} ${err ? 'wrong-flash' : ''}" data-side="right" data-id="${escapeHtml(it.id)}" ${matched || quizSession.answered ? 'disabled' : ''}>${escapeHtml(it.text)}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        } else if (q.type === 'scramble') {
+          const builtSlots = q.pickedIndices.map((bankIdx, pos) => {
+            const tok = q.bank[bankIdx];
+            return `<button type="button" class="quiz-word-tile placed" data-remove-pos="${pos}" ${quizSession.answered ? 'disabled' : ''}>${escapeHtml(tok ? tok.text : '')}</button>`;
+          }).join('');
+          const bankHtml = q.bank.map((tok, bankIdx) => {
+            const used = q.pickedIndices.includes(bankIdx);
+            return `<button type="button" class="quiz-word-tile ${used ? 'used' : ''}" data-pick-idx="${bankIdx}" ${used || quizSession.answered ? 'disabled' : ''}>${escapeHtml(tok.text)}</button>`;
+          }).join('');
+          bodyHtml = `
+            <div class="quiz-answer-slots" id="quizAnswerSlots">${builtSlots || '<span style="font-size:12.5px;color:var(--text-soft);">Tap tiles below in order...</span>'}</div>
+            <div class="quiz-tile-bank" id="quizTileBank">${bankHtml}</div>
+            ${quizSession.answered ? '' : `<button type="button" class="btn-primary" id="quizScrambleCheckBtn" ${q.pickedIndices.length ? '' : 'disabled'}>Check Answer</button>`}
+          `;
+        } else if (q.type === 'listen') {
+          bodyHtml = `
+            <div class="quiz-audio-card">
+              <button type="button" class="quiz-audio-play-big" id="quizListenPlayBtn">
+                <span>${q.wordObj && q.wordObj.audioId ? '🎙' : '🔊'}</span> Play Audio
+              </button>
+              <button type="button" class="quiz-audio-slow-btn" id="quizListenSlowBtn" title="Play slowly">0.75&times; Slow</button>
+            </div>
+            <div class="quiz-choices-list" id="quizChoicesWrap"></div>
+          `;
+        } else if (q.type === 'choice') {
+          bodyHtml = `<div class="quiz-choices-list" id="quizChoicesWrap"></div>`;
+        } else {
+          bodyHtml = `
+            ${hintDisplay}
+            <form id="quizTypeForm" style="display:flex;gap:8px;margin:10px 0 6px;">
+              <input type="text" class="input-ctrl" id="quizTypeInput" placeholder="${q.type === 'type_target' ? `Type in ${langName}...` : 'Type English meaning...'}" autocomplete="off" autocapitalize="none" ${quizSession.answered ? 'disabled' : ''} value="${escapeHtml(q.userChoice || '')}" />
+              ${quizSession.answered ? '' : '<button type="submit" class="btn-primary" style="width:auto;padding:0 18px;">Check</button>'}
+            </form>
+            ${!quizSession.answered && q.type === 'type_target' ? `
+              <div class="quiz-char-bar">
+                ${specialChars.map((ch) => `<button type="button" class="quiz-char-btn" data-ins-char="${escapeHtml(ch)}">${escapeHtml(ch)}</button>`).join('')}
+                ${!q.hintRevealed ? '<button type="button" class="quiz-char-btn" id="quizHintBtn" style="margin-left:auto;color:var(--gold);">Hint</button>' : ''}
+              </div>
+            ` : ''}
+          `;
+        }
+
+        const showWordHeader = q.type !== 'match' && q.type !== 'listen';
 
         runner.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-            <span class="card-cat-tag">${quizSession.mode === 'weekly' ? `Week ${quizSession.weekInfo.weekNum} Official` : 'Practice Quiz'}</span>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-size:12px;font-weight:700;color:var(--text-muted);">Question ${quizSession.index + 1} / ${total}</span>
-              <button type="button" class="close-btn" id="abortQuizBtn" title="Exit quiz" style="width:28px;height:28px;font-size:14px;">&times;</button>
+          <div class="quiz-stage-anim">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="card-cat-tag">${escapeHtml(modeTag)}</span>
+                ${quizSession.combo >= 2 ? `<span class="quiz-combo-pill">🔥 ${quizSession.combo}&times;</span>` : ''}
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:12px;font-weight:700;color:var(--text-muted);font-variant-numeric:tabular-nums;">${quizSession.index + 1} / ${total}</span>
+                <button type="button" class="close-btn" id="quizMuteBtn" title="${quizSfxMuted ? 'Unmute quiz sounds' : 'Mute quiz sounds'}" style="width:28px;height:28px;font-size:13px;">${quizSfxMuted ? '🔇' : '🔊'}</button>
+                <button type="button" class="close-btn" id="abortQuizBtn" title="Exit quiz" style="width:28px;height:28px;font-size:14px;">&times;</button>
+              </div>
             </div>
-          </div>
 
-          <div class="progress-wrap" style="margin-bottom:14px;">
-            <div class="progress-track"><div class="progress-fill" style="width:${pctProg}%"></div></div>
-            <div class="progress-label">${quizSession.score} pts</div>
-          </div>
-
-          <div style="margin-bottom:6px;font-size:12.5px;color:var(--text-muted);font-weight:600;">${promptHint}</div>
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-            <div style="font-family:var(--font-serif);font-size:32px;font-weight:700;line-height:1.15;">${escapeHtml(q.prompt)}</div>
-            ${q.promptLang !== 'en' ? `<button type="button" class="speak-btn ${q.wordObj && q.wordObj.audioId ? 'has-voice' : ''}" id="quizSpeakBtn" ${q.wordObj && q.wordObj.audioId ? `data-play-key="quiz_${escapeHtml(q.wordObj.id)}"` : ''} title="${q.wordObj && q.wordObj.audioId ? 'Play recorded voice' : 'Listen'}">${q.wordObj && q.wordObj.audioId ? '🎙' : '🔊'}</button>` : ''}
-          </div>
-
-          ${q.type === 'choice'
-            ? `<div class="quiz-choices-list" id="quizChoicesWrap"></div>`
-            : `<form id="quizTypeForm" style="display:flex;gap:8px;margin:12px 0;">
-                <input type="text" class="input-ctrl" id="quizTypeInput" placeholder="Type your answer..." autocomplete="off" ${quizSession.answered ? 'disabled' : ''} value="${escapeHtml(q.userChoice || '')}" />
-                ${quizSession.answered ? '' : '<button type="submit" class="btn-primary" style="width:auto;padding:0 18px;">Check</button>'}
-              </form>`}
-
-          <div id="quizFeedbackBox" style="display:${quizSession.answered ? 'block' : 'none'};margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface-soft);border:1px solid ${q.isCorrect ? 'var(--pierre)' : 'var(--danger)'};">
-            <div style="font-weight:700;font-size:13.5px;color:${q.isCorrect ? 'var(--pierre)' : 'var(--danger)'};margin-bottom:4px;">
-              ${q.isCorrect ? '✓ Correct!' : `✕ Answer: ${escapeHtml(q.correctAnswer)}`}
+            <div class="progress-wrap" style="margin-bottom:14px;">
+              <div class="progress-track"><div class="progress-fill" style="width:${pctProg}%"></div></div>
+              <div class="progress-label" style="font-variant-numeric:tabular-nums;">${quizSession.score} pts</div>
             </div>
-            ${q.wordObj.phonetic ? `<div style="font-size:12px;color:var(--text-soft);">Pronunciation: /${escapeHtml(q.wordObj.phonetic)}/</div>` : ''}
-            ${q.wordObj.example ? `<div style="font-size:12.5px;color:var(--text-muted);font-style:italic;margin-top:4px;">“${escapeHtml(q.wordObj.example)}”</div>` : ''}
-          </div>
 
-          ${quizSession.answered ? `
-            <button type="button" class="btn-primary" id="quizNextBtn" style="margin-top:12px;">
-              ${quizSession.index + 1 < total ? 'Next Question &rarr;' : 'See Results 🏆'}
-            </button>
-          ` : ''}
+            <div style="margin-bottom:6px;font-size:12.5px;color:var(--text-muted);font-weight:600;">${promptHint}</div>
+            ${showWordHeader ? `
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                <div style="font-family:var(--font-serif);font-size:30px;font-weight:700;line-height:1.15;">${escapeHtml(q.prompt)}</div>
+                ${q.promptLang !== 'en' ? `<button type="button" class="speak-btn ${q.wordObj && q.wordObj.audioId ? 'has-voice' : ''}" id="quizSpeakBtn" ${q.wordObj && q.wordObj.audioId ? `data-play-key="quiz_${escapeHtml(q.wordObj.id)}"` : ''} title="${q.wordObj && q.wordObj.audioId ? 'Play recorded voice' : 'Listen'}">${q.wordObj && q.wordObj.audioId ? '🎙' : '🔊'}</button>` : ''}
+              </div>
+            ` : ''}
+
+            ${bodyHtml}
+
+            <div class="quiz-feedback-drawer ${q.isCorrect ? 'ok' : 'err'}" id="quizFeedbackBox" style="display:${quizSession.answered ? 'block' : 'none'};">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                <div style="font-weight:700;font-size:13.5px;color:${q.isCorrect ? 'var(--pierre)' : 'var(--danger)'};">
+                  ${q.isCorrect ? '✓ Correct!' : `✕ Answer: ${escapeHtml(q.correctAnswer)}`}
+                </div>
+                ${q.type !== 'match' && q.wordObj ? `<button type="button" class="speak-btn ${q.wordObj.audioId ? 'has-voice' : ''}" id="quizFeedbackSpeakBtn" title="Hear pronunciation">${q.wordObj.audioId ? '🎙' : '🔊'}</button>` : ''}
+              </div>
+              ${q.feedbackNote ? `<div style="font-size:12px;font-weight:600;color:var(--gold);margin-bottom:3px;">${escapeHtml(q.feedbackNote)}</div>` : ''}
+              ${q.type !== 'match' && q.wordObj && q.wordObj.phonetic ? `<div style="font-size:12px;color:var(--text-soft);">/${escapeHtml(q.wordObj.phonetic)}/</div>` : ''}
+              ${q.type !== 'match' && q.wordObj && q.wordObj.example ? `<div style="font-size:12.5px;color:var(--text-muted);font-style:italic;margin-top:4px;">“${escapeHtml(q.wordObj.example)}”</div>` : ''}
+            </div>
+
+            ${quizSession.answered ? `
+              <button type="button" class="btn-primary" id="quizNextBtn" style="margin-top:12px;">
+                ${quizSession.index + 1 < total ? 'Continue &rarr;' : 'See Results &rarr;'}
+              </button>
+            ` : ''}
+          </div>
         `;
 
         $('abortQuizBtn').onclick = () => {
@@ -9750,6 +10789,14 @@
           updateFabVisibility();
           renderQuizSection();
         };
+
+        if ($('quizMuteBtn')) {
+          $('quizMuteBtn').onclick = () => {
+            quizSfxMuted = !quizSfxMuted;
+            try { localStorage.setItem('pe_quiz_sfx_muted', quizSfxMuted ? '1' : '0'); } catch (_) {}
+            renderQuizSection();
+          };
+        }
 
         if ($('quizSpeakBtn')) {
           $('quizSpeakBtn').onclick = () => {
@@ -9761,7 +10808,65 @@
           };
         }
 
-        if (q.type === 'choice') {
+        if ($('quizFeedbackSpeakBtn') && q.wordObj) {
+          $('quizFeedbackSpeakBtn').onclick = () => {
+            if (q.wordObj.audioId) {
+              playVoiceClip('quiz_fb_' + q.wordObj.id, q.wordObj.audioId, false, q.wordObj);
+            } else {
+              speakWord(q.wordObj.word, q.wordObj.lang);
+            }
+          };
+        }
+
+        if (q.type === 'match') {
+          runner.querySelectorAll('.quiz-match-tile').forEach((tile) => {
+            tile.onclick = () => handleMatchTileTap(tile.dataset.side, tile.dataset.id);
+          });
+        } else if (q.type === 'scramble') {
+          runner.querySelectorAll('[data-pick-idx]').forEach((btn) => {
+            btn.onclick = () => {
+              const idx = Number(btn.dataset.pickIdx);
+              if (!q.pickedIndices.includes(idx)) {
+                q.pickedIndices.push(idx);
+                renderQuizSection();
+              }
+            };
+          });
+          runner.querySelectorAll('[data-remove-pos]').forEach((btn) => {
+            btn.onclick = () => {
+              const pos = Number(btn.dataset.removePos);
+              q.pickedIndices.splice(pos, 1);
+              renderQuizSection();
+            };
+          });
+          if ($('quizScrambleCheckBtn')) {
+            $('quizScrambleCheckBtn').onclick = submitQuizScramble;
+          }
+        } else if (q.type === 'choice' || q.type === 'listen') {
+          if (q.type === 'listen') {
+            if ($('quizListenPlayBtn')) {
+              $('quizListenPlayBtn').onclick = () => {
+                if (q.wordObj && q.wordObj.audioId) {
+                  playVoiceClip('quiz_listen_' + q.wordObj.id, q.wordObj.audioId, false, q.wordObj);
+                } else {
+                  speakWord(q.wordObj.word, q.wordObj.lang);
+                }
+              };
+            }
+            if ($('quizListenSlowBtn')) {
+              $('quizListenSlowBtn').onclick = () => {
+                if ('speechSynthesis' in window) {
+                  try {
+                    window.speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance(q.wordObj.word);
+                    u.lang = q.wordObj.lang === 'sv' ? 'sv-SE' : 'fr-FR';
+                    u.rate = 0.65;
+                    window.speechSynthesis.speak(u);
+                  } catch (_) {}
+                }
+              };
+            }
+          }
           const wrap = $('quizChoicesWrap');
           for (const choice of q.choices) {
             const btn = document.createElement('button');
@@ -9783,6 +10888,24 @@
             e.preventDefault();
             submitQuizTypedAnswer($('quizTypeInput').value);
           };
+          runner.querySelectorAll('[data-ins-char]').forEach((cb) => {
+            cb.onclick = () => {
+              const inp = $('quizTypeInput');
+              if (!inp) return;
+              const start = inp.selectionStart ?? inp.value.length;
+              const end = inp.selectionEnd ?? inp.value.length;
+              const ch = cb.dataset.insChar || '';
+              inp.value = inp.value.slice(0, start) + ch + inp.value.slice(end);
+              inp.focus();
+              try { inp.setSelectionRange(start + ch.length, start + ch.length); } catch (_) {}
+            };
+          });
+          if ($('quizHintBtn')) {
+            $('quizHintBtn').onclick = () => {
+              q.hintRevealed = true;
+              renderQuizSection();
+            };
+          }
           if (!quizSession.answered) {
             setTimeout(() => { if ($('quizTypeInput')) $('quizTypeInput').focus(); }, 60);
           }
@@ -9982,30 +11105,57 @@
         if (isNativeApk()) {
           let hasPerm = false;
           let liveEnabled = true;
+          let liveRunning = false;
+          let batteryUnrestricted = true;
           try {
             hasPerm = window.AndroidBridge.hasNotificationPermission();
             liveEnabled = window.AndroidBridge.isLivePushEnabled();
+            if (typeof window.AndroidBridge.isLivePushRunning === 'function') {
+              liveRunning = window.AndroidBridge.isLivePushRunning();
+            }
+            if (typeof window.AndroidBridge.isIgnoringBatteryOptimizations === 'function') {
+              batteryUnrestricted = window.AndroidBridge.isIgnoringBatteryOptimizations();
+            }
           } catch (_) {}
 
           container.innerHTML = `
-            <div class="apk-promo-card" style="margin-bottom:12px;">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-                <strong style="font-size:14px;">🤖 Native Android Push (${escapeHtml(me)})</strong>
-                <span class="match-score-pill ${hasPerm ? 'perfect' : 'partial'}">${hasPerm ? '✓ Allowed' : 'Needs permission'}</span>
+            ${!batteryUnrestricted ? `
+              <div style="border:1.5px solid var(--danger);background:rgba(184,74,57,0.08);border-radius:14px;padding:12px 14px;margin-bottom:12px;">
+                <div style="font-weight:700;font-size:13.5px;color:var(--danger);margin-bottom:4px;">Battery optimization is delaying alerts</div>
+                <p style="font-size:12px;color:var(--text-muted);margin:0 0 10px;line-height:1.4;">
+                  Android is putting this app to sleep when closed, which causes 30-minute delays or alerts only arriving when you open the app.
+                </p>
+                <button type="button" class="btn-primary" id="fixBatteryOptBtn" style="padding:10px 14px;font-size:13px;">Fix Delayed Alerts (Allow Background)</button>
               </div>
-              ${hasPerm ? '' : '<button type="button" class="btn-primary" id="reqNativeNotifBtn" style="margin-bottom:8px;">🔔 Enable Android Notifications</button>'}
+            ` : ''}
+            <div class="apk-promo-card" style="margin-bottom:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                <strong style="font-size:14px;">Native Android Push (${escapeHtml(me)})</strong>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <span class="match-score-pill ${hasPerm && liveRunning ? 'perfect' : 'partial'}">${hasPerm ? (liveRunning ? 'Live Push Active' : 'Stream Starting') : 'Needs Permission'}</span>
+                  <span class="match-score-pill ${batteryUnrestricted ? 'perfect' : 'partial'}">${batteryUnrestricted ? 'Unrestricted' : 'Battery Restricted'}</span>
+                </div>
+              </div>
+              ${hasPerm ? '' : '<button type="button" class="btn-primary" id="reqNativeNotifBtn" style="margin-bottom:8px;">Enable Android Notifications</button>'}
               <label class="notif-pref-row" style="margin-bottom:8px;">
-                <span>🔔 Partner Action Notifications</span>
+                <span>Partner Action Notifications</span>
                 <input type="checkbox" id="nativeLivePushChk" ${liveEnabled ? 'checked' : ''} />
               </label>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <button type="button" class="btn-secondary" id="nativeTestNotifBtn" style="font-size:12px;padding:9px 10px;">🔔 Test Alert</button>
-                <button type="button" class="btn-secondary" id="nativeBatteryBtn" style="font-size:12px;padding:9px 10px;">🔋 Unrestricted</button>
+                <button type="button" class="btn-secondary" id="nativeTestNotifBtn" style="font-size:12px;padding:9px 10px;">Test Alert</button>
+                <button type="button" class="btn-secondary" id="nativeBatteryBtn" style="font-size:12px;padding:9px 10px;">${batteryUnrestricted ? 'Battery: Unrestricted' : 'Allow Background'}</button>
               </div>
+              <button type="button" id="hideLiveChannelBtn" style="margin-top:9px;width:100%;border:none;background:transparent;color:var(--text-muted);font-size:11.5px;font-weight:600;text-decoration:underline;cursor:pointer;">Hide silent sync bar in notification shade</button>
             </div>
-            <button type="button" class="btn-secondary" id="notifOpenWidgetBtn" style="width:100%;">📌 Add Note Widget to Home Screen</button>
+            <button type="button" class="btn-secondary" id="notifOpenWidgetBtn" style="width:100%;">Add Note Widget to Home Screen</button>
           `;
 
+          if ($('fixBatteryOptBtn')) {
+            $('fixBatteryOptBtn').onclick = () => {
+              try { window.AndroidBridge.openBatteryOptimizationSettings(); } catch (_) {}
+              setTimeout(() => { updateNotifIndicator(); openNotifModal(); }, 1000);
+            };
+          }
           if ($('reqNativeNotifBtn')) {
             $('reqNativeNotifBtn').onclick = () => {
               try { window.AndroidBridge.requestNotificationPermission(); } catch (_) {}
@@ -10015,7 +11165,7 @@
           $('nativeLivePushChk').onchange = (e) => {
             try { window.AndroidBridge.setLivePushEnabled(e.target.checked); } catch (_) {}
             updateNotifIndicator();
-            showToast(e.target.checked ? 'Partner alerts active 🔔' : 'Partner alerts paused');
+            showToast(e.target.checked ? 'Partner alerts active' : 'Partner alerts paused');
           };
           $('nativeTestNotifBtn').onclick = () => {
             try {
@@ -10028,7 +11178,19 @@
           };
           $('nativeBatteryBtn').onclick = () => {
             try { window.AndroidBridge.openBatteryOptimizationSettings(); } catch (_) {}
+            setTimeout(() => { updateNotifIndicator(); openNotifModal(); }, 1000);
           };
+          if ($('hideLiveChannelBtn')) {
+            $('hideLiveChannelBtn').onclick = () => {
+              try {
+                if (typeof window.AndroidBridge.openLiveChannelSettings === 'function') {
+                  window.AndroidBridge.openLiveChannelSettings();
+                } else {
+                  window.AndroidBridge.openAppSettings();
+                }
+              } catch (_) {}
+            };
+          }
           $('notifOpenWidgetBtn').onclick = () => {
             closeModal('notifModal');
             openWidgetModal();
@@ -10151,6 +11313,7 @@
         $(elId).onchange = (e) => {
           notifPrefs[key] = e.target.checked;
           saveNotifPrefs();
+          syncNativeBridge();
         };
       });
 
@@ -10344,19 +11507,32 @@
         setSettingsGeminiStatus('', 'Testing connection to Google AI...');
         $('testGeminiKeyBtn').disabled = true;
         try {
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL_ID)}?key=${encodeURIComponent(val)}`,
-            { cache: 'no-store' }
-          );
-          if (res.ok) {
+          let connectedModel = null;
+          let lastStatus = 0;
+          for (const cfg of GEMINI_MODEL_CHAIN) {
+            const res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.id)}?key=${encodeURIComponent(val)}`,
+              { cache: 'no-store' }
+            );
+            lastStatus = res.status;
+            if (res.ok) {
+              connectedModel = cfg.id;
+              break;
+            }
+            if (res.status === 400 || res.status === 401 || res.status === 403) {
+              break;
+            }
+          }
+          if (connectedModel) {
             localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, val);
-            setSettingsGeminiStatus('ok', `Connected to ${GEMINI_MODEL_ID} (200 OK). Key saved locally.`);
-          } else if (res.status === 429) {
+            $('settingsGeminiModelLabel').textContent = connectedModel;
+            setSettingsGeminiStatus('ok', `Connected to ${connectedModel} (200 OK). Key saved locally.`);
+          } else if (lastStatus === 429) {
             setSettingsGeminiStatus('error', 'Rate limit reached (429). Key is valid, try again shortly.');
-          } else if (res.status === 400 || res.status === 401 || res.status === 403) {
-            setSettingsGeminiStatus('error', `Invalid or unauthorized key (HTTP ${res.status}).`);
+          } else if (lastStatus === 400 || lastStatus === 401 || lastStatus === 403) {
+            setSettingsGeminiStatus('error', `Invalid or unauthorized key (HTTP ${lastStatus}).`);
           } else {
-            setSettingsGeminiStatus('error', `Connection check failed (HTTP ${res.status}).`);
+            setSettingsGeminiStatus('error', `Connection check failed (HTTP ${lastStatus}).`);
           }
         } catch (_) {
           setSettingsGeminiStatus('error', 'Network error while testing Gemini connection.');
@@ -10370,6 +11546,12 @@
         await syncFromCloud(false);
         $('settingsForceSyncBtn').disabled = false;
       };
+      if ($('settingsOpenShareBtn')) {
+        $('settingsOpenShareBtn').onclick = () => {
+          closeModal('settingsModal');
+          openModal('shareModal');
+        };
+      }
 
       function maybeNotifyDailyWordWeb() {
         if (isNativeApk()) return;
@@ -10415,6 +11597,7 @@
       }
 
       function refreshDayBoundUi() {
+        renderSundaySpotlight();
         renderPetitMot();
         renderWordsHero();
         if (wordsSubMode === 'quiz') {
@@ -10451,6 +11634,9 @@
       renderAll();
       syncNativeBridge();
       updateNotifIndicator();
+      if (isNativeApk() && $('shareInstallBtn')) {
+        $('shareInstallBtn').style.display = 'none';
+      }
       refreshInstallBanner();
       connectLiveStream();
       syncFromCloud(true);

@@ -2,6 +2,7 @@ package com.pierreebba.sharedlists
 
 import android.content.Context
 import android.net.Uri
+import android.os.PowerManager
 import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
@@ -349,27 +350,46 @@ object NoteFetcher {
     fun pollMissedNotifications(context: Context) {
         if (!AppPrefs.isLivePushEnabled(context)) return
         val topic = AppPrefs.getMyNotifTopic(context)
-        val raw = httpGetString("https://ntfy.sh/$topic/json?poll=1&since=12h") ?: return
-        for (line in raw.split('\n')) {
-            val trimmed = line.trim()
-            if (trimmed.isEmpty()) continue
-            try {
-                val evt = JSONObject(trimmed)
-                if (evt.optString("event") != "message") continue
-                val id = evt.optString("id")
-                val title = evt.optString("title", "Pierre & Ebba")
-                val message = evt.optString("message", "")
-                val tab = extractTabFromClickUrl(evt.optString("click"))
-                if (message.isNotBlank()) {
-                    NotificationHelper.showPartnerNotification(
-                        context = context,
-                        notifId = id,
-                        title = title,
-                        body = message,
-                        tab = tab,
-                        deduplicate = true
-                    )
+        val lastTime = AppPrefs.getLastNtfyEventTime(context)
+        val sinceParam = if (lastTime > 0L) (lastTime - 5L).coerceAtLeast(0L).toString() else "12h"
+        val raw = httpGetString("https://ntfy.sh/$topic/json?poll=1&since=$sinceParam") ?: return
+        var wakeLock: PowerManager.WakeLock? = null
+        try {
+            for (line in raw.split('\n')) {
+                val trimmed = line.trim()
+                if (trimmed.isEmpty()) continue
+                try {
+                    val evt = JSONObject(trimmed)
+                    if (evt.optString("event") != "message") continue
+                    val evtTime = evt.optLong("time", 0L)
+                    if (evtTime > 0L) {
+                        AppPrefs.updateLastNtfyEventTime(context, evtTime)
+                    }
+                    val id = evt.optString("id")
+                    val title = evt.optString("title", "Pierre & Ebba")
+                    val message = evt.optString("message", "")
+                    val tab = extractTabFromClickUrl(evt.optString("click"))
+                    if (message.isNotBlank()) {
+                        if (wakeLock == null) {
+                            val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                            wakeLock = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PierreEbba:NotifPoll")
+                            wakeLock?.acquire(10_000L)
+                        }
+                        NotificationHelper.showPartnerNotification(
+                            context = context,
+                            notifId = id,
+                            title = title,
+                            body = message,
+                            tab = tab,
+                            deduplicate = true
+                        )
+                    }
+                } catch (_: Exception) {
                 }
+            }
+        } finally {
+            try {
+                if (wakeLock?.isHeld == true) wakeLock.release()
             } catch (_: Exception) {
             }
         }

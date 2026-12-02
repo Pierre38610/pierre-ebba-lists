@@ -57,6 +57,8 @@ object AppPrefs {
     private const val KEY_MY_WORD_DONE_DATE = "my_word_done_date_key"
     private const val KEY_CURRENT_WORD_STREAK = "current_word_streak"
     private const val KEY_LAST_DAILY_WORD_NOTIF = "last_daily_word_notif_date"
+    private const val KEY_LAST_NTFY_TIME = "last_ntfy_event_time"
+    private const val KEY_NOTIF_PREFS_JSON = "notif_category_prefs_json"
 
     fun isNoteFromToday(note: NoteEntry?): Boolean {
         if (note == null || note.text.isBlank() || note.updatedAt <= 0L) return false
@@ -247,12 +249,16 @@ object AppPrefs {
         val quizDoneWeekKey = obj.optString("weeklyQuizDoneWeekKey", "")
         val myWordDoneDateKey = obj.optString("myWordDoneDateKey", "")
         val currentWordStreak = obj.optInt("currentWordStreak", 0).coerceAtLeast(0)
-        prefs(context).edit()
+        val notifPrefsObj = obj.optJSONObject("notifPrefs")
+        val editor = prefs(context).edit()
             .putString(KEY_USER, user)
             .putString(KEY_WEEKLY_QUIZ_DONE_WEEK, quizDoneWeekKey)
             .putString(KEY_MY_WORD_DONE_DATE, myWordDoneDateKey)
             .putInt(KEY_CURRENT_WORD_STREAK, currentWordStreak)
-            .apply()
+        if (notifPrefsObj != null) {
+            editor.putString(KEY_NOTIF_PREFS_JSON, notifPrefsObj.toString())
+        }
+        editor.apply()
 
         val partnerNotes = obj.optJSONObject("partnerNotes")
         val pNote = parseNoteEntry(partnerNotes?.optJSONObject("Pierre"))
@@ -294,6 +300,34 @@ object AppPrefs {
 
     fun markDailyWordNotifSent(context: Context, dateKey: String) {
         prefs(context).edit().putString(KEY_LAST_DAILY_WORD_NOTIF, dateKey).apply()
+    }
+
+    fun getLastNtfyEventTime(context: Context): Long {
+        return prefs(context).getLong(KEY_LAST_NTFY_TIME, 0L)
+    }
+
+    fun updateLastNtfyEventTime(context: Context, epochSec: Long) {
+        if (epochSec <= 0L) return
+        val cur = getLastNtfyEventTime(context)
+        if (epochSec > cur) {
+            prefs(context).edit().putLong(KEY_LAST_NTFY_TIME, epochSec).apply()
+        }
+    }
+
+    fun isCategoryAllowed(context: Context, tabOrCategory: String): Boolean {
+        val raw = prefs(context).getString(KEY_NOTIF_PREFS_JSON, null) ?: return true
+        return try {
+            val obj = JSONObject(raw)
+            when (tabOrCategory) {
+                "recipes" -> obj.optBoolean("recipes", true)
+                "words", "quiz" -> obj.optBoolean("words", true)
+                "mot" -> obj.optBoolean("mot", true)
+                "lists" -> obj.optBoolean("lists", true)
+                else -> true
+            }
+        } catch (_: Exception) {
+            true
+        }
     }
 
     @Synchronized
